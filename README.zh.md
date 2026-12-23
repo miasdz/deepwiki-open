@@ -58,6 +58,10 @@ docker-compose up
 > - 从[Google AI Studio](https://makersuite.google.com/app/apikey)获取Google API密钥
 > - 从[OpenAI Platform](https://platform.openai.com/api-keys)获取OpenAI API密钥
 
+> 📘 Docker Compose 启动及常见报错（lock 文件不同步、镜像拉取超时、健康检查等） 的完整实操记录见 [DOCKER_COMPOSE_GUIDE.zh.md](./DOCKER_COMPOSE_GUIDE.zh.md)。
+>
+> 📗 本次遇到的**全部问题与解决方案汇总**（含私有化模型接入、embedding 8192 token 超限、对话 `Connection error`、日志 DEBUG、`.env` 优先级等）见 [TROUBLESHOOTING.zh.md](./TROUBLESHOOTING.zh.md)。
+
 ### 选项2：手动设置（推荐）
 
 #### 步骤1：设置API密钥
@@ -74,12 +78,22 @@ OPENROUTER_API_KEY=your_openrouter_api_key
 #### 步骤2：启动后端
 
 ```bash
+# 在项目根目录执行。
 # 安装Python依赖
 python -m pip install poetry==2.0.1 && poetry install -C api
 
-# 启动API服务器
-python -m api.main
+# 启动API服务器（服务默认监听 8001 端口）
+PYTHONPATH=$(pwd) poetry -C api run python -m api.main
 ```
+
+> **注意：** 依赖安装在 Poetry 管理的虚拟环境中（而非全局 `python`），因此不要直接执行 `python -m api.main`，否则会报 `ModuleNotFoundError: No module named 'dotenv'`。
+> 同时，`poetry -C api` 会把工作目录切换到 `api/`，而 `api` 包是相对仓库根目录导入的，所以需要用 `PYTHONPATH=$(pwd)` 把仓库根目录加入模块搜索路径，否则会报 `No module named 'api'`。
+>
+> 启动后可在另一个终端验证服务是否可用：
+> ```bash
+> curl http://localhost:8001/health   # 期望返回 {"status":"healthy", ...}
+> ```
+> 接口文档位于 http://localhost:8001/docs 。
 
 #### 步骤3：启动前端
 

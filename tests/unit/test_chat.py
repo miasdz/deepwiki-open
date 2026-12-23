@@ -87,3 +87,42 @@ async def test_google_stream_skips_chunk_without_parts():
     streamer.client = FakeModel()
 
     assert [t async for t in streamer.respond_stream("hi")] == ["Hello"]
+
+
+@pytest.mark.asyncio
+async def test_openai_stream_uses_base_url_and_chat_completions(monkeypatch):
+    from types import SimpleNamespace
+
+    monkeypatch.setenv("OPENAI_API_KEY", "sk-test")
+    monkeypatch.setenv("OPENAI_BASE_URL", "http://127.0.0.1:9999/v1")
+
+    streamer = OpenAIChatStreamer(
+        model="deepseek-v4", model_config={"temperature": 0.7, "top_p": 0.8}
+    )
+    assert streamer.client.base_url == "http://127.0.0.1:9999/v1"
+
+    captured = {}
+
+    class FakeCompletions:
+        async def create(self, **kwargs):
+            captured.update(kwargs)
+
+            async def gen():
+                for text in ("Hello", " world", None):
+                    yield SimpleNamespace(
+                        choices=[SimpleNamespace(delta=SimpleNamespace(content=text))]
+                    )
+
+            return gen()
+
+    class FakeAsyncClient:
+        chat = SimpleNamespace(completions=FakeCompletions())
+
+    streamer.client.async_client = FakeAsyncClient()
+
+    assert [t async for t in streamer.respond_stream("hi")] == ["Hello", " world"]
+    assert captured["model"] == "deepseek-v4"
+    assert captured["messages"] == [{"role": "user", "content": "hi"}]
+    assert captured["stream"] is True
+    assert captured["temperature"] == 0.7
+    assert captured["top_p"] == 0.8

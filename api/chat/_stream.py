@@ -1,3 +1,4 @@
+import os
 from abc import ABC, abstractmethod
 from collections.abc import AsyncIterator
 from typing import TYPE_CHECKING
@@ -137,6 +138,10 @@ class OpenRouterChatStreamer(ChatStreamer):
 class _OpenAICompatStreamer(ChatStreamer):
     client: "OpenAIClient"
     model_kwargs: dict
+    # adalflow 1.1.3's OpenAIClient.acall only uses the Responses API (whose
+    # stream events have no `chunk.choices`), so providers backed by it opt in
+    # to calling the standard `/chat/completions` endpoint directly.
+    use_chat_completions_api: bool = False
 
     def __init__(self, *, model: str, model_config: MODEL_CFG):
         self.client = self._build_client()
@@ -155,14 +160,33 @@ class _OpenAICompatStreamer(ChatStreamer):
             f"{type(self).__name__} must return an `OpenAIClient` instance"
         )
 
+    async def _create_chat_completion_stream(self, prompt: str):
+        client = self.client
+        if getattr(client, "async_client", None) is None:
+            client.async_client = client.init_async_client()
+        extra_kwargs = {
+            key: value
+            for key, value in self.model_kwargs.items()
+            if key not in ("model", "stream")
+        }
+        return await client.async_client.chat.completions.create(
+            model=self.model_kwargs["model"],
+            messages=[{"role": "user", "content": prompt}],
+            stream=True,
+            **extra_kwargs,
+        )
+
     async def respond_stream(self, prompt: str) -> AsyncIterator[str]:
-        api_kwargs = self.client.convert_inputs_to_api_kwargs(
-            input=prompt, model_kwargs=self.model_kwargs, model_type=ModelType.LLM
-        )
-        response: "AsyncStream[ChatCompletionChunk]" = await self.client.acall(
-            api_kwargs=api_kwargs,
-            model_type=ModelType.LLM,
-        )
+        if self.use_chat_completions_api:
+            response = await self._create_chat_completion_stream(prompt)
+        else:
+            api_kwargs = self.client.convert_inputs_to_api_kwargs(
+                input=prompt, model_kwargs=self.model_kwargs, model_type=ModelType.LLM
+            )
+            response: "AsyncStream[ChatCompletionChunk]" = await self.client.acall(
+                api_kwargs=api_kwargs,
+                model_type=ModelType.LLM,
+            )
 
         async for chunk in response:
             if (
@@ -175,6 +199,7 @@ class _OpenAICompatStreamer(ChatStreamer):
 
 class OpenAIChatStreamer(_OpenAICompatStreamer):
     provider = "openai"
+    use_chat_completions_api = True
     error_hint = (
         "Please check that you have set the OPENAI_API_KEY "
         "environment variable with a valid API key."
@@ -189,7 +214,9 @@ class OpenAIChatStreamer(_OpenAICompatStreamer):
     def _build_client(self):
         from api.clients import OpenAIClient
 
-        return OpenAIClient()
+        return OpenAIClient(
+            base_url=os.getenv("OPENAI_BASE_URL") or "https://api.openai.com/v1/"
+        )
 
 
 class AzureChatStreamer(_OpenAICompatStreamer):
@@ -208,6 +235,7 @@ class AzureChatStreamer(_OpenAICompatStreamer):
 
 class LiteLLMChatStreamer(_OpenAICompatStreamer):
     provider = "litellm"
+    use_chat_completions_api = True
     error_hint = (
         "Please check that you have set the LITELLM_API_KEY "
         "environment variable with a valid API key."
