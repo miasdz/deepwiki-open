@@ -1,0 +1,11 @@
+schema_version: 1
+module_path: backend_api
+title: DeepWiki FastAPI 后端服务
+scope:
+    - api/
+source_files: []
+depends_on: []
+related_to:
+    - path: frontend
+    - path: helm_chart
+    - path: tests

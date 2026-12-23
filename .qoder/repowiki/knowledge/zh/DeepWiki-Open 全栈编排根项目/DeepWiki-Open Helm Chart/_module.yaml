@@ -1,0 +1,10 @@
+schema_version: 1
+module_path: helm_chart
+title: DeepWiki-Open Helm Chart
+scope:
+    - charts/deepwiki-open/
+source_files: []
+depends_on: []
+related_to:
+    - path: backend_api
+    - path: frontend

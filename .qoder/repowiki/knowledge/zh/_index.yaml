@@ -1,0 +1,100 @@
+# 知识卡导出索引文件
+schema_version: 1
+locale: zh-CN
+branch: main
+nodes_managed: true
+exported_at: "2026-12-23T07:55:56Z"
+modules:
+    "":
+        dir_name: DeepWiki-Open 全栈编排根项目
+        title: DeepWiki-Open 全栈编排根项目
+        scope:
+            - README.md
+            - .gitignore
+            - Dockerfile
+            - docker-compose.yml
+            - package.json
+            - next.config.ts
+            - uv.lock
+            - .dockerignore
+            - .pre-commit-config.yaml
+            - .python-version
+            - DOCKER_COMPOSE_GUIDE.zh.md
+            - Dockerfile-litellm
+            - Dockerfile-ollama-local
+            - LICENSE
+            - Ollama-instruction.md
+            - README.es.md
+            - README.fr.md
+            - README.ja.md
+            - README.kr.md
+            - README.pt-br.md
+            - README.ru.md
+            - README.vi.md
+            - README.zh-tw.md
+            - README.zh.md
+            - TROUBLESHOOTING.zh.md
+            - docker-compose-litellm.env
+            - docker-compose-litellm.yml
+            - litellm-config.yml
+            - package-lock.json
+            - pytest.ini
+            - run.sh
+            - yarn.lock
+        source_files: []
+        children:
+            - backend_api
+            - frontend
+            - helm_chart
+            - tests
+        depends_on: []
+        related_to: []
+    backend_api:
+        dir_name: DeepWiki FastAPI 后端服务
+        title: DeepWiki FastAPI 后端服务
+        scope:
+            - api/
+        source_files: []
+        children: []
+        depends_on: []
+        related_to:
+            - path: frontend
+            - path: helm_chart
+            - path: tests
+    frontend:
+        dir_name: DeepWiki Next.js 前端应用
+        title: DeepWiki Next.js 前端应用
+        scope:
+            - src/
+            - next.config.ts
+            - tailwind.config.js
+            - postcss.config.mjs
+            - eslint.config.mjs
+            - tsconfig.json
+        source_files: []
+        children: []
+        depends_on: []
+        related_to:
+            - path: backend_api
+            - path: helm_chart
+    helm_chart:
+        dir_name: DeepWiki-Open Helm Chart
+        title: DeepWiki-Open Helm Chart
+        scope:
+            - charts/deepwiki-open/
+        source_files: []
+        children: []
+        depends_on: []
+        related_to:
+            - path: backend_api
+            - path: frontend
+    tests:
+        dir_name: DeepWiki 测试套件
+        title: DeepWiki 测试套件
+        scope:
+            - tests/
+        source_files: []
+        children: []
+        depends_on: []
+        related_to:
+            - path: backend_api

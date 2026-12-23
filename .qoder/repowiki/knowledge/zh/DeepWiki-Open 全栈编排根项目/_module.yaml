@@ -1,0 +1,39 @@
+schema_version: 1
+module_path: ""
+title: DeepWiki-Open 全栈编排根项目
+scope:
+    - README.md
+    - .gitignore
+    - Dockerfile
+    - docker-compose.yml
+    - package.json
+    - next.config.ts
+    - uv.lock
+    - .dockerignore
+    - .pre-commit-config.yaml
+    - .python-version
+    - DOCKER_COMPOSE_GUIDE.zh.md
+    - Dockerfile-litellm
+    - Dockerfile-ollama-local
+    - LICENSE
+    - Ollama-instruction.md
+    - README.es.md
+    - README.fr.md
+    - README.ja.md
+    - README.kr.md
+    - README.pt-br.md
+    - README.ru.md
+    - README.vi.md
+    - README.zh-tw.md
+    - README.zh.md
+    - TROUBLESHOOTING.zh.md
+    - docker-compose-litellm.env
+    - docker-compose-litellm.yml
+    - litellm-config.yml
+    - package-lock.json
+    - pytest.ini
+    - run.sh
+    - yarn.lock
+source_files: []
+depends_on: []
+related_to: []

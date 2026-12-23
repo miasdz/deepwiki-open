@@ -1,0 +1,15 @@
+schema_version: 1
+module_path: frontend
+title: DeepWiki Next.js 前端应用
+scope:
+    - src/
+    - next.config.ts
+    - tailwind.config.js
+    - postcss.config.mjs
+    - eslint.config.mjs
+    - tsconfig.json
+source_files: []
+depends_on: []
+related_to:
+    - path: backend_api
+    - path: helm_chart
